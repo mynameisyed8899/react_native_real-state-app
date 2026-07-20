@@ -46,7 +46,7 @@ export default function SignUp() {
           // 📦 Clerk gives session + helper
           if (session?.currentTask) {
             // ⚠️ Check if user must complete extra step
-            console.log(session?.currentTask); // 🪵 Log task (MFA, profile, etc.)
+            // 🪵 Log task (MFA, profile, etc.)
             return; // 🛑 Stop navigation until task is done
           }
           const url = decorateUrl("/"); // 🔗 Prepare safe home URL
@@ -75,7 +75,6 @@ export default function SignUp() {
       }
     } else {
       // ❌ Any other unexpected state
-      console.log("Sign-in attempt not complete:", signIn); // 🪵 Debug info
     }
   };
   const onVerifyPress = async () => {
@@ -89,7 +88,6 @@ export default function SignUp() {
         //Calls finalize() → creates session (logs user in) 🔐
         navigate: ({ session, decorateUrl }) => {
           if (session?.currentTask) {
-            console.log(session?.currentTask);
             return;
           }
           const url = decorateUrl("/");

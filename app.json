@@ -28,6 +28,12 @@
     "plugins": [
       "expo-router",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Recurly to access your location while you are using the app." 
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/images/logo.jpg",

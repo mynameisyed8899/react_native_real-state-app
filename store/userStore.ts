@@ -10,4 +10,3 @@ export const useUserStore = create<UserStore>((set) => ({
   setIsAdmin: (value) => set({ isAdmin: value})
 }))
 
-

@@ -1,7 +1,7 @@
-import { useUser } from "@clerk/expo";
 import { useUserStore } from "@/store/userStore";
-import { useSupabase } from "./useSupaBase";
+import { useUser } from "@clerk/expo";
 import { useEffect } from "react";
+import { useSupabase } from "./useSupaBase";
 
 export const useUserSync = () => {
   // custom hook that syncs Clerk user with Supabase + admin state
@@ -15,15 +15,17 @@ export const useUserSync = () => {
 
   const syncUser = async () => {
     // function that checks/creates user in Supabase
+    if (!user) return;
 
     const { data } = await authSupabase // check if user already exists in database
       .from("users") // users table 📋
       .select("clerk_id, is_admin") // only get needed fields
-      .eq("clerk_id", user!.id) // match current user id 🪪
+      .eq("clerk_id", user.id) // match current user id 🪪
       .single(); // expect only one result
 
     if (data) {
       // if user already exists ✅
+      console.log("User found in DB, isAdmin:", data.is_admin);
       setIsAdmin(data.is_admin ?? false); // store admin status in Zustand 🧠
       return; // stop here 🚪
     }
@@ -32,15 +34,22 @@ export const useUserSync = () => {
       .from("users")
       .insert({
         // insert new user row 🆕
-        clerk_id: user!.id, // user id from Clerk 🪪
-        email: user!.emailAddresses[0].emailAddress, // email 📧
-        first_name: user!.firstName, // first name
-        last_name: user!.lastName, // last name
-        avatar_url: user!.imageUrl, // profile picture 🖼️
+        clerk_id: user.id, // user id from Clerk 🪪
+        email: user.emailAddresses[0].emailAddress, // email 📧
+        first_name: user.firstName, // first name
+        last_name: user.lastName, // last name
+        avatar_url: user.imageUrl, // profile picture 🖼️
       })
       .select("is_admin") // return admin status after insert
       .single(); // single row result
 
+    console.log("New user created, isAdmin:", newUser?.is_admin);
     setIsAdmin(newUser?.is_admin ?? false); // set admin status (default false if null)
   };
+
+  useEffect(() => {
+    if (user?.id) {
+      syncUser();
+    }
+  }, [user?.id]);
 };
